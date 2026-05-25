@@ -25,21 +25,43 @@ const scoreStyle = (score: number): ScoreStyle => {
     return { bg: 'secondary', text: 'white' };
 };
 
+type MoveMenuProps = {
+    candidateName: string;
+    targets: string[];
+    onMove: (target: string) => void;
+};
+
+const MoveMenu: React.FC<MoveMenuProps> = ({ candidateName, targets, onMove }) => (
+    <Dropdown align="end">
+        <Dropdown.Toggle
+            variant="link"
+            className="p-0 text-muted border-0 d-inline-flex"
+            aria-label={`Mover ${candidateName} a otra fase`}
+            // Evita iniciar un drag accidental al activar el menú.
+            draggable={false}
+        >
+            <ThreeDotsVertical aria-hidden="true" />
+        </Dropdown.Toggle>
+        <Dropdown.Menu>
+            <Dropdown.Header>Mover a:</Dropdown.Header>
+            {targets.map((target) => (
+                <Dropdown.Item key={target} onClick={() => onMove(target)}>
+                    {target}
+                </Dropdown.Item>
+            ))}
+        </Dropdown.Menu>
+    </Dropdown>
+);
+
 const CandidateCard = forwardRef<HTMLDivElement, CandidateCardProps>(
     (
-        {
-            candidate,
-            draggable,
-            onDragStart,
-            onDragEnd,
-            moveTargets,
-            onMove,
-        },
+        { candidate, draggable, onDragStart, onDragEnd, moveTargets, onMove },
         ref,
     ) => {
         const scoreLabel = candidate.averageScore.toFixed(1);
         const style = scoreStyle(candidate.averageScore);
-        const hasMoveMenu = !!(onMove && moveTargets && moveTargets.length > 0);
+        const hasMoveMenu =
+            !!onMove && !!moveTargets && moveTargets.length > 0;
 
         return (
             <Card
@@ -71,30 +93,12 @@ const CandidateCard = forwardRef<HTMLDivElement, CandidateCardProps>(
                             <span className="visually-hidden">Puntuación:</span>
                             {scoreLabel}
                         </span>
-                        {hasMoveMenu && (
-                            <Dropdown align="end">
-                                <Dropdown.Toggle
-                                    as="button"
-                                    variant="link"
-                                    className="btn btn-link p-0 text-muted border-0 d-inline-flex"
-                                    aria-label={`Mover ${candidate.fullName} a otra fase`}
-                                    // Evita iniciar un drag accidental al activar el menú.
-                                    draggable={false}
-                                >
-                                    <ThreeDotsVertical aria-hidden="true" />
-                                </Dropdown.Toggle>
-                                <Dropdown.Menu>
-                                    <Dropdown.Header>Mover a:</Dropdown.Header>
-                                    {moveTargets!.map((target) => (
-                                        <Dropdown.Item
-                                            key={target}
-                                            onClick={() => onMove!(target)}
-                                        >
-                                            {target}
-                                        </Dropdown.Item>
-                                    ))}
-                                </Dropdown.Menu>
-                            </Dropdown>
+                        {onMove && moveTargets && moveTargets.length > 0 && (
+                            <MoveMenu
+                                candidateName={candidate.fullName}
+                                targets={moveTargets}
+                                onMove={onMove}
+                            />
                         )}
                     </div>
                 </Card.Body>

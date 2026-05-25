@@ -30,18 +30,20 @@ export type PositionCandidate = {
     averageScore: number;
 };
 
+const ensureOk = (response: Response): Response => {
+    if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+    }
+    return response;
+};
+
 export const getPositionInterviewFlow = async (
     positionId: string,
 ): Promise<PositionInterviewFlowResponse> => {
     const response = await fetch(
         `${API_BASE_URL}/position/${encodeURIComponent(positionId)}/interviewflow`,
     );
-
-    if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-    }
-
-    return response.json() as Promise<PositionInterviewFlowResponse>;
+    return ensureOk(response).json() as Promise<PositionInterviewFlowResponse>;
 };
 
 export const getPositionCandidates = async (
@@ -50,12 +52,7 @@ export const getPositionCandidates = async (
     const response = await fetch(
         `${API_BASE_URL}/position/${encodeURIComponent(positionId)}/candidates`,
     );
-
-    if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-    }
-
-    return response.json() as Promise<PositionCandidate[]>;
+    return ensureOk(response).json() as Promise<PositionCandidate[]>;
 };
 
 // Backend: PUT /candidates/:id  -> body { applicationId, currentInterviewStep: <stepId> }
@@ -65,19 +62,13 @@ export const updateCandidateStage = async (
     applicationId: number,
     interviewStepId: number,
 ): Promise<void> => {
-    const response = await fetch(
-        `${API_BASE_URL}/candidates/${candidateId}`,
-        {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                applicationId,
-                currentInterviewStep: interviewStepId,
-            }),
-        },
-    );
-
-    if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-    }
+    const response = await fetch(`${API_BASE_URL}/candidates/${candidateId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            applicationId,
+            currentInterviewStep: interviewStepId,
+        }),
+    });
+    ensureOk(response);
 };
