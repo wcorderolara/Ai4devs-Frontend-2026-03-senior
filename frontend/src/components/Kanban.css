@@ -1,0 +1,21 @@
+/* Estilos puntuales del kanban que Bootstrap no resuelve con utilidades. */
+
+/* Mobile-first: la columna ocupa todo el ancho disponible del stack vertical. */
+.kanban-column {
+    width: 100%;
+}
+
+/* Desktop (≥md, breakpoint Bootstrap 768px): ancho mínimo fijo para
+   permitir scroll horizontal cuando hay muchas fases. */
+@media (min-width: 768px) {
+    .kanban-column {
+        width: auto;
+        min-width: 280px;
+    }
+}
+
+/* Tap target accesible (≥44px) para el botón de regreso en móvil. */
+.kanban-back-button {
+    min-width: 44px;
+    min-height: 44px;
+}
